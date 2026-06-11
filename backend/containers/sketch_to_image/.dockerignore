@@ -1,0 +1,7 @@
+test_handler.py
+.hypothesis/
+.pytest_cache/
+__pycache__/
+*.pyc
+.git
+README.md

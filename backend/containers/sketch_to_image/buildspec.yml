@@ -1,0 +1,54 @@
+version: 0.2
+
+# FLUX.2 Klein 4B is Apache 2.0, so HF_TOKEN is optional. We read it from SSM
+# when available so CodeBuild succeeds even without a /sketch-to-3d/hf-token
+# parameter in the account.
+
+phases:
+  pre_build:
+    commands:
+      - |
+        # SSM path passed in by the CDK CodeBuild project (default below).
+        SSM_PATH="${SSM_HF_TOKEN_PATH:-/sketch-to-3d/hf-token}"
+        HF_TOKEN=$(aws ssm get-parameter \
+          --name "$SSM_PATH" \
+          --with-decryption \
+          --query 'Parameter.Value' --output text 2>/dev/null || echo "")
+        if [ -z "$HF_TOKEN" ]; then
+          echo "INFO: $SSM_PATH not found in SSM — proceeding without token (FLUX.2 Klein 4B is Apache 2.0)."
+        else
+          echo "INFO: HF_TOKEN loaded from SSM ($SSM_PATH)."
+        fi
+        export HF_TOKEN
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+      - |
+        BASE_IMAGE=$(awk '/^FROM /{print $2; exit}' Dockerfile)
+        echo "Base image: $BASE_IMAGE"
+        for i in 1 2 3; do
+          docker pull "$BASE_IMAGE" && break
+          echo "Pull attempt $i failed, retrying in 30s..."
+          sleep 30
+        done
+        docker image inspect "$BASE_IMAGE" > /dev/null 2>&1 || { echo "FATAL: Base image pull failed after 3 attempts"; exit 1; }
+  build:
+    commands:
+      - DOCKER_BUILDKIT=1 docker build --secret id=hf_token,env=HF_TOKEN -t $IMAGE_REPO_NAME:$IMAGE_TAG .
+      - docker tag $IMAGE_REPO_NAME:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_REPO_NAME:$IMAGE_TAG
+      # Only alias as :latest when explicitly building :latest, so tagged
+      # builds never overwrite the live endpoint's image.
+      - |
+        if [ "$IMAGE_TAG" = "latest" ]; then
+          docker tag $IMAGE_REPO_NAME:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_REPO_NAME:latest
+        fi
+  post_build:
+    commands:
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ]; then
+          docker push $ECR_REGISTRY/$IMAGE_REPO_NAME:$IMAGE_TAG
+          if [ "$IMAGE_TAG" = "latest" ]; then
+            docker push $ECR_REGISTRY/$IMAGE_REPO_NAME:latest
+          fi
+          echo "{\"imageUri\":\"$ECR_REGISTRY/$IMAGE_REPO_NAME:$IMAGE_TAG\"}" > /tmp/build_output.json
+        else
+          echo "Build failed, skipping push"
+        fi

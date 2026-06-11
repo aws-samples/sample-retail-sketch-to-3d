@@ -1,0 +1,177 @@
+This project depends on the following third-party software components.
+Each is distributed under its own license, listed below.
+
+============================================================================
+ML Models
+============================================================================
+
+FLUX.2 Klein 4B (Distilled)
+  Copyright Black Forest Labs
+  License: Apache License 2.0
+  Source: https://huggingface.co/black-forest-labs/FLUX.2-klein-4B
+
+TRELLIS.2-4B
+  Copyright Microsoft Corporation
+  License: MIT License
+  Source: https://huggingface.co/microsoft/TRELLIS.2-4B
+
+TRELLIS-image-large (image encoder weights used by TRELLIS.2)
+  Copyright Microsoft Corporation
+  License: MIT License
+  Source: https://huggingface.co/microsoft/TRELLIS-image-large
+
+DINOv3 (vision encoder, downloaded at runtime by the TRELLIS container)
+  Copyright Meta Platforms, Inc.
+  License: DINOv3 Research License (gated, requires acceptance on Hugging Face)
+  Source: https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
+
+RMBG-2.0 (background removal, downloaded at runtime by the TRELLIS container)
+  Copyright BRIA AI
+  License: BRIA Community License (commercial use requires a paid BRIA license)
+  Source: https://huggingface.co/briaai/RMBG-2.0
+
+============================================================================
+Backend (Python / AWS CDK)
+============================================================================
+
+aws-cdk-lib (>=2.100.0)
+  Copyright Amazon.com, Inc. or its affiliates.
+  License: Apache License 2.0
+  Source: https://github.com/aws/aws-cdk
+
+constructs (>=10.0.0)
+  Copyright Amazon.com, Inc. or its affiliates.
+  License: Apache License 2.0
+  Source: https://github.com/aws/constructs
+
+boto3 (>=1.34.0)
+  Copyright Amazon.com, Inc. or its affiliates.
+  License: Apache License 2.0
+  Source: https://github.com/boto/boto3
+
+Pillow (>=10.0)
+  Copyright Jeffrey A. Clark and contributors
+  License: HPND License (Pillow License)
+  Source: https://github.com/python-pillow/Pillow
+
+OpenCV (opencv-python-headless, transitive via Lambda layers)
+  Copyright OpenCV team
+  License: Apache License 2.0
+  Source: https://github.com/opencv/opencv-python
+
+NumPy (transitive)
+  Copyright NumPy Developers
+  License: BSD 3-Clause License
+  Source: https://github.com/numpy/numpy
+
+============================================================================
+ML Containers (PyTorch / CUDA stack)
+============================================================================
+
+NVIDIA PyTorch container (nvcr.io/nvidia/pytorch:25.04-py3)
+  Copyright NVIDIA Corporation
+  License: NVIDIA Deep Learning Container License
+  Source: https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch
+
+PyTorch (bundled in NVIDIA container)
+  Copyright Meta Platforms, Inc., affiliates, and contributors
+  License: BSD 3-Clause License
+  Source: https://github.com/pytorch/pytorch
+
+Hugging Face Diffusers
+  Copyright The HuggingFace Team
+  License: Apache License 2.0
+  Source: https://github.com/huggingface/diffusers
+
+Hugging Face Transformers
+  Copyright The HuggingFace Team
+  License: Apache License 2.0
+  Source: https://github.com/huggingface/transformers
+
+flash-attention
+  Copyright Tri Dao and contributors
+  License: BSD 3-Clause License
+  Source: https://github.com/Dao-AILab/flash-attention
+
+nvdiffrast
+  Copyright NVIDIA Corporation
+  License: NVIDIA Source Code License (research use)
+  Source: https://github.com/NVlabs/nvdiffrast
+
+============================================================================
+Frontend (React / Node.js)
+============================================================================
+
+React (^18.3.1) and React DOM
+  Copyright Meta Platforms, Inc. and affiliates
+  License: MIT License
+  Source: https://github.com/facebook/react
+
+Vite (^5.1.4)
+  Copyright Yuxi (Evan) You and Vite contributors
+  License: MIT License
+  Source: https://github.com/vitejs/vite
+
+@vitejs/plugin-react (^4.2.1)
+  License: MIT License
+  Source: https://github.com/vitejs/vite-plugin-react
+
+AWS Amplify (^6.16.0), @aws-amplify/storage, @aws-amplify/ui-react
+  Copyright Amazon.com, Inc. or its affiliates.
+  License: Apache License 2.0
+  Source: https://github.com/aws-amplify/amplify-js
+
+@google/model-viewer (^4.1.0)
+  Copyright Google LLC
+  License: Apache License 2.0
+  Source: https://github.com/google/model-viewer
+
+three (^0.182.0)
+  Copyright three.js authors
+  License: MIT License
+  Source: https://github.com/mrdoob/three.js
+
+@react-three/fiber (^8.18.0), @react-three/drei (^9.122.0)
+  Copyright Poimandres and contributors
+  License: MIT License
+  Source: https://github.com/pmndrs/react-three-fiber
+
+framer-motion (^11.0.3)
+  Copyright Framer B.V.
+  License: MIT License
+  Source: https://github.com/framer/motion
+
+lucide-react (^0.344.0)
+  Copyright Lucide Contributors
+  License: ISC License
+  Source: https://github.com/lucide-icons/lucide
+
+qrcode.react (^4.2.0)
+  Copyright Paul O'Shannessy
+  License: ISC License
+  Source: https://github.com/zpao/qrcode.react
+
+react-dropzone (^14.2.3)
+  Copyright Param Aggarwal and contributors
+  License: MIT License
+  Source: https://github.com/react-dropzone/react-dropzone
+
+react-router-dom (^7.13.0)
+  Copyright Remix Software, Inc.
+  License: MIT License
+  Source: https://github.com/remix-run/react-router
+
+tailwindcss (^3.4.1)
+  Copyright Tailwind Labs, Inc.
+  License: MIT License
+  Source: https://github.com/tailwindlabs/tailwindcss
+
+postcss (^8.4.35)
+  Copyright Andrey Sitnik
+  License: MIT License
+  Source: https://github.com/postcss/postcss
+
+autoprefixer (^10.4.18)
+  Copyright Andrey Sitnik
+  License: MIT License
+  Source: https://github.com/postcss/autoprefixer

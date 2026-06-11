@@ -1,0 +1,9 @@
+# Ruff configuration for Sketch-to-3D
+target-version = "py311"
+line-length = 120
+
+[lint]
+# Default rules (E, F, W) plus a few; keep it pragmatic for a sample.
+select = ["E", "F", "W"]
+# E501 (line too long) is noisy in generated/prompt-heavy code; rely on line-length=120 + ruff's own E501 — keep E501 OFF to avoid churn on long prompt strings.
+ignore = ["E501"]

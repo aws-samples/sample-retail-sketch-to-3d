@@ -1,0 +1,659 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Scale up all rem-based sizing on large monitors */
+    font-size: 16px;
+  }
+  @media (min-width: 1920px) {
+    html { font-size: 18px; }
+  }
+  @media (min-width: 2560px) {
+    html { font-size: 20px; }
+  }
+  @media (min-width: 3440px) {
+    html { font-size: 22px; }
+  }
+  body {
+    @apply bg-luxury-cream min-h-screen font-sans text-luxury-ink antialiased;
+    overflow-x: hidden;
+    width: 100%;
+    /* Paper grain — subtle warmth, not noise */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+}
+
+@layer components {
+  /* ── Cards ──────────────────────────────────────────────────
+     ElevenLabs approach: white surface floating on warm ground
+     with hairline inset shadow instead of borders.
+     "Hover not float" — elevation lives at 0.5px. */
+  .luxury-card {
+    @apply bg-white/90 backdrop-blur-sm;
+    box-shadow: var(--hairline-shadow);
+    transition: box-shadow 0.4s ease;
+  }
+  .luxury-card:hover {
+    box-shadow: var(--hairline-shadow-strong);
+  }
+
+  /* Product card — result showcase, 3D preview, marketing tiles */
+  .product-card {
+    @apply bg-white rounded-[4px];
+    box-shadow:
+      rgba(0, 0, 0, 0.4) 0px 0px 1.143px 0px,
+      rgba(0, 0, 0, 0.04) 0px 4px 4px 0px;
+    transition: box-shadow 0.4s ease, transform 0.4s ease;
+  }
+  .product-card:hover {
+    box-shadow:
+      rgba(0, 0, 0, 0.5) 0px 0px 1.2px 0px,
+      rgba(0, 0, 0, 0.06) 0px 6px 12px 0px;
+    transform: translateY(-1px);
+  }
+
+  /* ── Typography ─────────────────────────────────────────────
+     Serif at light-weight for display — ElevenLabs "whisper" move.
+     Cormorant 300 at scale replaces Waldenburg 300. */
+  .luxury-title {
+    @apply font-serif text-luxury-ink;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .masthead {
+    @apply font-serif uppercase;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+  }
+
+  /* Compact stamp label — nav products, section labels
+     ElevenLabs WaldenburgFH 700 at 14px 0.05em equivalent. */
+  .stamp-label {
+    @apply font-sans uppercase text-xs;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  /* Mono metadata — job IDs, seeds, GPU indices, technical numbers */
+  .mono-meta {
+    @apply font-mono text-editorial-gravel tabular-nums;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle-rule {
+    @apply flex items-center gap-6 text-luxury-bronze;
+  }
+  .subtitle-rule::before,
+  .subtitle-rule::after {
+    content: '';
+    @apply flex-1 h-px bg-editorial-chalk;
+  }
+
+  /* ── Buttons ────────────────────────────────────────────────
+     ElevenLabs move: pill-shaped CTAs (9999px radius).
+     Paradoxically MORE editorial than sharp rectangles when paired
+     with warm off-white ground + pure obsidian black fill.
+     Not "SaaS-y" — "typographic punctuation." */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center
+           bg-luxury-ink text-luxury-cream
+           font-sans font-medium
+           text-xs tracking-[0.05em]
+           px-7 py-3
+           rounded-full
+           overflow-hidden;
+    box-shadow:
+      rgba(0, 0, 0, 0.06) 0px 0px 0px 1px,
+      rgba(0, 0, 0, 0.04) 0px 1px 2px 0px,
+      rgba(0, 0, 0, 0.04) 0px 2px 4px 0px;
+    transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-primary:hover {
+    @apply bg-luxury-charcoal;
+    transform: translateY(-1px);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* Ghost pill — secondary action */
+  .btn-secondary {
+    @apply relative inline-flex items-center justify-center
+           bg-white text-luxury-ink
+           font-sans font-medium
+           text-xs tracking-[0.05em]
+           px-6 py-3
+           rounded-full;
+    box-shadow:
+      rgba(0, 0, 0, 0.06) 0px 0px 0px 1px,
+      rgba(0, 0, 0, 0.04) 0px 1px 2px 0px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-secondary:hover {
+    @apply bg-luxury-parchment;
+    transform: translateY(-1px);
+  }
+
+  /* Tab pill — segmented control (ElevenCreative/Agents/API pattern) */
+  .btn-tab {
+    @apply relative inline-flex items-center gap-2
+           bg-transparent text-luxury-ink
+           font-sans font-medium
+           text-xs tracking-[0.05em]
+           px-4 py-2
+           rounded-full
+           transition-all duration-300;
+    box-shadow: rgba(0, 0, 0, 0.08) 0px 0px 0px 1px inset;
+  }
+  .btn-tab:hover {
+    @apply bg-luxury-parchment;
+  }
+  .btn-tab[data-active="true"] {
+    @apply bg-luxury-ink text-luxury-cream;
+    box-shadow: none;
+  }
+
+  /* Subtle shimmer for enabled state (kept from original) */
+  .btn-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      110deg,
+      transparent 0%,
+      transparent 40%,
+      rgba(255, 255, 255, 0.08) 50%,
+      transparent 60%,
+      transparent 100%
+    );
+    background-size: 250% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* ── Inputs ─────────────────────────────────────────────────
+     ElevenLabs keeps inputs at 0px radius (editorial distinction
+     from pilled interactive elements). We follow this. */
+  .luxury-input {
+    @apply bg-white/90 text-luxury-ink font-sans;
+    border: none;
+    box-shadow: rgba(0, 0, 0, 0.075) 0px 0px 0px 0.5px inset;
+    border-radius: 0;
+    transition: box-shadow 0.3s ease;
+  }
+  .luxury-input:focus {
+    @apply outline-none;
+    box-shadow:
+      rgba(184, 152, 111, 0.4) 0px 0px 0px 1px inset,
+      rgba(184, 152, 111, 0.08) 0px 0px 0px 3px;
+  }
+
+  /* ── Decorative accents (kept from luxury signature) ─────── */
+  .accent-line {
+    @apply h-px bg-gradient-to-r from-transparent via-luxury-gold/40 to-transparent;
+  }
+
+  .section-label {
+    @apply text-[10px] uppercase tracking-[0.2em] text-editorial-gravel font-sans font-medium;
+  }
+
+  /* Progress bar indeterminate shimmer (kept) */
+  .progress-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(26, 26, 26, 0.2) 0%,
+      rgba(26, 26, 26, 0.5) 50%,
+      rgba(26, 26, 26, 0.2) 100%
+    );
+    background-size: 200% 100%;
+    animation: progressShimmer 1.5s ease-in-out infinite;
+  }
+
+  @keyframes progressShimmer {
+    0% { background-position: 200% center; }
+    100% { background-position: -200% center; }
+  }
+
+  /* ── 3D editor controls (kept, but using editorial-gravel) ─ */
+  .editor-label {
+    @apply text-xs text-editorial-gravel;
+  }
+
+  .editor-number-input {
+    @apply w-16 px-2 py-1 text-xs text-right bg-white/80 text-luxury-ink tabular-nums;
+    border: none;
+    border-radius: 0;
+    box-shadow: rgba(0, 0, 0, 0.075) 0px 0px 0px 0.5px inset;
+  }
+  .editor-number-input:focus {
+    @apply outline-none;
+    box-shadow: rgba(184, 152, 111, 0.4) 0px 0px 0px 1px inset;
+  }
+
+  .editor-slider {
+    @apply w-full h-px appearance-none bg-editorial-chalk cursor-pointer;
+  }
+  .editor-slider::-webkit-slider-thumb {
+    @apply appearance-none w-3 h-3 rounded-full bg-luxury-ink cursor-pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .editor-slider::-moz-range-thumb {
+    @apply w-3 h-3 rounded-full bg-luxury-ink border-none cursor-pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+
+  .editor-panel-section {
+    @apply pb-4;
+    border-bottom: 1px solid theme('colors.editorial.chalk');
+  }
+
+  /* Stagger utility for children (kept) */
+  .stagger-children > * {
+    opacity: 0;
+    animation: slideUp 0.5s ease-out forwards;
+  }
+  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger-children > *:nth-child(2) { animation-delay: 80ms; }
+  .stagger-children > *:nth-child(3) { animation-delay: 160ms; }
+  .stagger-children > *:nth-child(4) { animation-delay: 240ms; }
+  .stagger-children > *:nth-child(5) { animation-delay: 320ms; }
+
+  @keyframes slideUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+/* CSS custom properties for shadow tokens (usable inside @apply) */
+:root {
+  --hairline-shadow: rgba(0, 0, 0, 0.075) 0px 0px 0px 0.5px inset;
+  --hairline-shadow-strong: rgba(0, 0, 0, 0.1) 0px 0px 0px 1px inset;
+}
+
+/* ============================================
+   Amplify Authenticator — Luxury Theme
+   ============================================ */
+
+@keyframes authFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes authFormReveal {
+  from { opacity: 0; transform: translateY(20px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+[data-amplify-authenticator] {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+  padding: 2rem 1rem;
+  box-sizing: border-box;
+  /* Subtle radial gradient behind the form */
+  background-image: radial-gradient(ellipse at 50% 40%, rgba(184, 152, 111, 0.06) 0%, transparent 70%);
+}
+
+[data-amplify-authenticator] [data-amplify-container] {
+  /* Remove the white card wrapper — the form lives on the cream page
+     directly. This matches the editorial "workbench-on-paper" feel of
+     the dashboard: one surface, no chrome stacking. */
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 100%;
+  max-width: clamp(360px, 90vw, 520px);
+  padding: clamp(1rem, 3vw, 2rem);
+  animation: authFormReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+/* Amplify router wrapper — force transparent */
+[data-amplify-authenticator] [data-amplify-router] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Small screens */
+@media (max-width: 480px) {
+  [data-amplify-authenticator] {
+    align-items: flex-start;
+    padding-top: 4vh;
+  }
+  [data-amplify-authenticator] [data-amplify-container] {
+    padding: 1.5rem;
+  }
+}
+
+/* Large screens — only relax horizontal max-width */
+@media (min-width: 1280px) {
+  [data-amplify-authenticator] [data-amplify-container] {
+    max-width: 560px;
+    padding: 2.5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  [data-amplify-authenticator] [data-amplify-container] {
+    max-width: 600px;
+    padding: 3rem;
+  }
+  [data-amplify-authenticator] .amplify-input {
+    font-size: 15px;
+    padding: 1rem;
+  }
+  [data-amplify-authenticator] .amplify-button--primary {
+    font-size: 13px;
+    padding: 1.125rem 3.5rem;
+  }
+}
+
+/* ── Tabs (Sign In / Create Account) ──────────────────────────────
+   Amplify v6 uses `.amplify-tabs__list`, `.amplify-tabs__item`, and
+   `.amplify-tabs__trigger`. We only RESTYLE them (colors, fonts, borders)
+   — we do NOT touch flex/width/display to avoid breaking Amplify's
+   internal layout (which uses flex on the list). We also support v5
+   `.amplify-tabs-item` + the semantic role selectors as fallbacks. */
+[data-amplify-authenticator] .amplify-tabs,
+[data-amplify-authenticator] .amplify-tabs__list,
+[data-amplify-authenticator] [role="tablist"] {
+  border-bottom: 1px solid rgba(196, 181, 160, 0.25) !important;
+  background: transparent !important;
+  margin-bottom: 1rem !important;
+}
+
+[data-amplify-authenticator] .amplify-tabs-item,
+[data-amplify-authenticator] .amplify-tabs__item,
+[data-amplify-authenticator] .amplify-tabs__trigger,
+[data-amplify-authenticator] [role="tab"] {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.15em !important;
+  font-weight: 500 !important;
+  color: #8b7355 !important;                     /* luxury bronze muted */
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 0.75rem 1.25rem !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Active state — use Amplify's own border-bottom (not a pseudo-element)
+   so we don't disturb the intrinsic tab size that Amplify computes. */
+[data-amplify-authenticator] .amplify-tabs-item[data-state="active"],
+[data-amplify-authenticator] .amplify-tabs__item[data-state="active"],
+[data-amplify-authenticator] .amplify-tabs__trigger[data-state="active"],
+[data-amplify-authenticator] [role="tab"][aria-selected="true"],
+[data-amplify-authenticator] [role="tab"][data-state="active"] {
+  color: #1a1a1a !important;
+  border-bottom-color: #1a1a1a !important;
+  background: transparent !important;
+}
+
+[data-amplify-authenticator] .amplify-tabs-item:hover:not([data-state="active"]):not([aria-selected="true"]),
+[data-amplify-authenticator] .amplify-tabs__item:hover:not([data-state="active"]):not([aria-selected="true"]),
+[data-amplify-authenticator] .amplify-tabs__trigger:hover:not([data-state="active"]):not([aria-selected="true"]),
+[data-amplify-authenticator] [role="tab"]:hover:not([aria-selected="true"]):not([data-state="active"]) {
+  color: #1a1a1a !important;
+  background: transparent !important;
+  border-bottom-color: rgba(139, 115, 85, 0.3) !important;
+}
+
+[data-amplify-authenticator] .amplify-tabs-item:focus,
+[data-amplify-authenticator] .amplify-tabs-item:focus-visible,
+[data-amplify-authenticator] .amplify-tabs__item:focus,
+[data-amplify-authenticator] .amplify-tabs__item:focus-visible,
+[data-amplify-authenticator] .amplify-tabs__trigger:focus,
+[data-amplify-authenticator] .amplify-tabs__trigger:focus-visible,
+[data-amplify-authenticator] [role="tab"]:focus,
+[data-amplify-authenticator] [role="tab"]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Inputs */
+/* ── Inputs ─────────────────────────────────────────────────────
+   We only restyle (color, border, font) — no sizing so Amplify's
+   intrinsic width:100% on its own .amplify-field wrapper keeps working. */
+[data-amplify-authenticator] .amplify-input {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(196, 181, 160, 0.4) !important;
+  border-radius: 0 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  color: #1a1a1a !important;
+  padding: 0.75rem 0.875rem !important;
+  box-shadow: none !important;
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-amplify-authenticator] .amplify-input:focus,
+[data-amplify-authenticator] .amplify-input:focus-visible {
+  border-color: #b8986f !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(184, 152, 111, 0.08) !important;
+}
+
+[data-amplify-authenticator] .amplify-input::placeholder {
+  color: rgba(139, 115, 85, 0.5) !important;
+}
+
+/* ── Primary button (Sign In / Create Account) ─────────────────
+   Amplify v6 supports variation="primary". We force a decent width
+   and block layout so the button doesn't collapse into a narrow column. */
+[data-amplify-authenticator] .amplify-button--primary,
+[data-amplify-authenticator] [data-variation="primary"],
+[data-amplify-authenticator] button[type="submit"] {
+  background: #1a1a1a !important;
+  color: #faf8f5 !important;
+  border-radius: 0 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+  font-size: 12px !important;
+  padding: 0.875rem 2rem !important;
+  border: 1px solid #1a1a1a !important;
+  width: 100% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-amplify-authenticator] .amplify-button--primary:hover,
+[data-amplify-authenticator] [data-variation="primary"]:hover,
+[data-amplify-authenticator] button[type="submit"]:hover {
+  background: #2d2d2d !important;
+  letter-spacing: 0.16em !important;
+}
+
+/* Link button (Forgot password, etc.) ──────────────────────────
+   Amplify v6 uses both .amplify-button--link and [data-variation="link"].
+   We also cover any <a> inside the authenticator to catch stray blue links. */
+[data-amplify-authenticator] .amplify-button--link,
+[data-amplify-authenticator] [data-variation="link"],
+[data-amplify-authenticator] a,
+[data-amplify-authenticator] button[class*="link"] {
+  color: #8b7355 !important;                       /* luxury bronze */
+  font-family: 'DM Sans', sans-serif !important;
+  text-transform: none !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  transition: color 0.3s;
+}
+
+[data-amplify-authenticator] .amplify-button--link:hover,
+[data-amplify-authenticator] [data-variation="link"]:hover,
+[data-amplify-authenticator] a:hover,
+[data-amplify-authenticator] button[class*="link"]:hover {
+  color: #1a1a1a !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+
+/* Labels */
+[data-amplify-authenticator] label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #b8986f;
+  font-weight: 500;
+}
+
+/* Headings */
+[data-amplify-authenticator] .amplify-heading {
+  font-family: 'Cormorant Garamond', serif;
+  color: #1a1a1a;
+}
+
+/* Password + phone field group */
+[data-amplify-authenticator] .amplify-field-group {
+  border: 1px solid rgba(196, 181, 160, 0.4);
+  border-radius: 0;
+  overflow: hidden;
+}
+[data-amplify-authenticator] .amplify-field-group .amplify-input {
+  border: none !important;
+  box-shadow: none !important;
+}
+/* Dial-code select inside the phone field group: drop its own border
+   so it doesn't stack on top of the group border (was rendering 1px
+   taller than the input next to it). */
+[data-amplify-authenticator] .amplify-field-group .amplify-select {
+  border: none !important;
+  box-shadow: none !important;
+  border-right: 1px solid rgba(196, 181, 160, 0.3) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+[data-amplify-authenticator] .amplify-field-group__outer-start {
+  align-self: stretch;
+}
+[data-amplify-authenticator] .amplify-field-group:focus-within {
+  border-color: #b8986f;
+  box-shadow: 0 0 0 3px rgba(184, 152, 111, 0.08);
+}
+
+/* Show/hide password button */
+[data-amplify-authenticator] .amplify-field-group__outer-end .amplify-button,
+[data-amplify-authenticator] .amplify-field-group__outer-start .amplify-button {
+  background: transparent !important;
+  border: none !important;
+  border-left: 1px solid rgba(196, 181, 160, 0.3) !important;
+  border-radius: 0 !important;
+  color: #b8986f !important;
+  padding: 0 0.875rem !important;
+  box-shadow: none !important;
+  min-width: unset !important;
+}
+[data-amplify-authenticator] .amplify-field-group__outer-end .amplify-button:hover {
+  color: #1a1a1a !important;
+}
+
+/* Error/validation text */
+[data-amplify-authenticator] .amplify-text--error,
+[data-amplify-authenticator] [data-amplify-fieldmessage] {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #b54040;
+  margin-top: 0.25rem;
+}
+
+/* Alert banner */
+[data-amplify-authenticator] .amplify-alert {
+  border-radius: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  border-width: 1px;
+  background: rgba(181, 64, 64, 0.04);
+  border-color: rgba(181, 64, 64, 0.2);
+  color: #1a1a1a;
+}
+
+/* Checkbox */
+[data-amplify-authenticator] .amplify-checkbox__button {
+  border-radius: 0;
+  border-color: rgba(196, 181, 160, 0.5);
+  width: 14px;
+  height: 14px;
+}
+[data-amplify-authenticator] .amplify-checkbox__button[data-checked="true"] {
+  background-color: #1a1a1a;
+  border-color: #1a1a1a;
+}
+
+/* Dividers */
+[data-amplify-authenticator] .amplify-divider {
+  border-color: rgba(196, 181, 160, 0.2);
+}
+
+/* Field spacing */
+[data-amplify-authenticator] .amplify-field {
+  margin-bottom: 0.5rem;
+}
+
+/* No border-radius anywhere */
+[data-amplify-authenticator] input,
+[data-amplify-authenticator] select,
+[data-amplify-authenticator] textarea {
+  border-radius: 0 !important;
+}
+
+/* Focus rings */
+[data-amplify-authenticator] *:focus {
+  outline: none;
+}
+[data-amplify-authenticator] *:focus-visible {
+  outline: 2px solid #b8986f;
+  outline-offset: 2px;
+}
+[data-amplify-authenticator] .amplify-input:focus-visible,
+[data-amplify-authenticator] .amplify-select:focus-visible,
+[data-amplify-authenticator] .amplify-field-group:focus-within *:focus-visible {
+  outline: none;
+}
+
+/* Select */
+[data-amplify-authenticator] .amplify-select {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(196, 181, 160, 0.4);
+  border-radius: 0;
+  font-family: 'DM Sans', sans-serif;
+  color: #1a1a1a;
+  font-size: 13px;
+}
+[data-amplify-authenticator] .amplify-select:focus {
+  border-color: #b8986f;
+  box-shadow: 0 0 0 3px rgba(184, 152, 111, 0.08);
+  outline: none;
+}
