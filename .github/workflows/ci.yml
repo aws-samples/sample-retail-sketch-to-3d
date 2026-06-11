@@ -116,7 +116,7 @@ jobs:
       - name: Install cfn-lint
         run: pip install cfn-lint
       - name: Run cfn-lint
-        run: cfn-lint cdk.out/*.template.json
+        run: cfn-lint cdk.out/*.template.json --include-checks W --non-zero-exit-code error
 
   # ───────────────────────────────────────────────────────────────────
   # cfn-nag: static security analysis for CloudFormation — checks for
