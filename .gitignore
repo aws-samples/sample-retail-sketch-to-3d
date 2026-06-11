@@ -36,7 +36,7 @@ dist/
 
 # CDK
 cdk.out/
-cdk.context.json
+# cdk.context.json — committed for reproducible CI synth
 cdk-outputs.json
 *-outputs.json
 
