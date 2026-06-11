@@ -1,0 +1,104 @@
+name: CI
+
+# CI for the Sketch-to-3D sample.
+# Monorepo layout: backend/ (CDK Python) + frontend/ (React/Vite).
+# Replaces the former GitLab pipeline (backend/.gitlab-ci.yml).
+# Deployment is documented in the README and intentionally NOT run in CI.
+
+on: [push, pull_request]
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────
+  # Lint: ruff over the CDK app + Lambda/container source.
+  # ───────────────────────────────────────────────────────────────────
+  python-lint:
+    name: Python lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff
+      - name: ruff check
+        run: ruff check backend/stacks backend/lambdas backend/containers backend/app.py backend/config.py
+
+  # ───────────────────────────────────────────────────────────────────
+  # Test: run every test_handler.py under backend/ via a matrix.
+  # opencv-python-headless is required because preprocess_sketch/handler.py
+  # imports cv2 at module load (bundled via a Lambda layer in prod, but the
+  # test imports the handler directly). The two container tests
+  # (sketch_to_image, trellis) do NOT need torch: sketch_to_image tests
+  # pure-function mirrors, and trellis mocks torch/o_voxel/etc. via
+  # sys.modules before importing the handler.
+  # ───────────────────────────────────────────────────────────────────
+  python-test:
+    name: Python test (pytest)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test-dir:
+          - backend/lambdas/analyze_sketch
+          - backend/lambdas/capture_token
+          - backend/lambdas/preprocess_sketch
+          - backend/lambdas/publish_update
+          - backend/containers/sketch_to_image
+          - backend/containers/trellis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: pip install pytest hypothesis Pillow numpy boto3 flask opencv-python-headless
+      - name: pytest ${{ matrix.test-dir }}
+        working-directory: ${{ matrix.test-dir }}
+        run: python -m pytest test_handler.py -v
+
+  # ───────────────────────────────────────────────────────────────────
+  # Build: cdk synth. SKIP_CONFIG_VALIDATION + a placeholder account let
+  # synth run without real AWS credentials; --no-lookups avoids any AWS
+  # calls. The preprocess_sketch Lambda uses Docker bundling, which works
+  # on ubuntu-latest (Docker is preinstalled).
+  # ───────────────────────────────────────────────────────────────────
+  cdk-synth:
+    name: CDK synth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Install AWS CDK
+        run: npm install -g aws-cdk
+      - name: cdk synth
+        working-directory: backend
+        env:
+          SKIP_CONFIG_VALIDATION: "1"
+          AWS_ACCOUNT_ID: "000000000000"
+        run: cdk synth --no-lookups --quiet
+
+  # ───────────────────────────────────────────────────────────────────
+  # Frontend: production build (React/Vite).
+  # ───────────────────────────────────────────────────────────────────
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build
+        working-directory: frontend
+        run: npm run build
