@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# CDK
+cdk.out/
+.cdk.staging/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+config.env
+config.env.*
+!config.env.example
+*.local
+
+# Logs
+*.log
+
+# Dependencies
+node_modules/
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# Backup/temp files
+*.bak
+*.tmp
+
+# Node coverage
+coverage/
+
+# CI cache
+.cache/
+
+# Git worktrees
+.worktrees/
+
+# CDK context (contains account IDs - environment-specific)
+cdk.context.json
+
+# Agent plans and design docs
+docs/plans/

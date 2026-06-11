@@ -1,0 +1,58 @@
+version: 0.2
+
+# The HuggingFace token is read at build time from SSM (path passed in as
+# SSM_HF_TOKEN_TRELLIS_PATH by the CDK CodeBuild project, default
+# /sketch-to-3d/hf-token-trellis). We read it with `aws ssm get-parameter`
+# rather than an `env.parameter-store` block: the parameter-store block is
+# resolved BEFORE any phase and hard-fails the whole build with ParameterNotFound
+# if the parameter is absent, and it cannot use a variable path. TRELLIS.2 needs
+# the token to download gated DINOv3, so we warn loudly if it's missing.
+
+phases:
+  pre_build:
+    commands:
+      - |
+        SSM_PATH="${SSM_HF_TOKEN_TRELLIS_PATH:-/sketch-to-3d/hf-token-trellis}"
+        HF_TOKEN=$(aws ssm get-parameter \
+          --name "$SSM_PATH" \
+          --with-decryption \
+          --query 'Parameter.Value' --output text 2>/dev/null || echo "")
+        if [ -z "$HF_TOKEN" ]; then
+          echo "WARNING: HF token not found at SSM path '$SSM_PATH'. TRELLIS.2 needs it to download gated DINOv3 at runtime; the build will proceed but the endpoint may fail to load the model. Store it with: aws ssm put-parameter --name $SSM_PATH --type SecureString --value hf_..."
+        else
+          echo "INFO: HF_TOKEN loaded from SSM ($SSM_PATH)."
+        fi
+        export HF_TOKEN
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+      - |
+        # Read FROM line so the pulled base never drifts from Dockerfile.
+        BASE_IMAGE=$(awk '/^FROM /{print $2; exit}' Dockerfile)
+        echo "Base image: $BASE_IMAGE"
+        for i in 1 2 3; do
+          docker pull "$BASE_IMAGE" && break
+          echo "Pull attempt $i failed, retrying in 30s..."
+          sleep 30
+        done
+        docker image inspect "$BASE_IMAGE" > /dev/null 2>&1 || { echo "FATAL: Base image pull failed after 3 attempts"; exit 1; }
+  build:
+    commands:
+      - DOCKER_BUILDKIT=1 docker build --secret id=hf_token,env=HF_TOKEN -t $IMAGE_REPO_NAME:$IMAGE_TAG .
+      - docker tag $IMAGE_REPO_NAME:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_REPO_NAME:$IMAGE_TAG
+      # Only alias as :latest when explicitly building :latest, so tagged
+      # builds never overwrite the live endpoint's image.
+      - |
+        if [ "$IMAGE_TAG" = "latest" ]; then
+          docker tag $IMAGE_REPO_NAME:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_REPO_NAME:latest
+        fi
+  post_build:
+    commands:
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ]; then
+          docker push $ECR_REGISTRY/$IMAGE_REPO_NAME:$IMAGE_TAG
+          if [ "$IMAGE_TAG" = "latest" ]; then
+            docker push $ECR_REGISTRY/$IMAGE_REPO_NAME:latest
+          fi
+          echo "{\"imageUri\":\"$ECR_REGISTRY/$IMAGE_REPO_NAME:$IMAGE_TAG\"}" > /tmp/build_output.json
+        else
+          echo "Build failed, skipping push"
+        fi

@@ -1,0 +1,84 @@
+type Job @aws_iam @aws_cognito_user_pools {
+  jobId: ID!
+  status: JobStatus!
+  imageUrl: String
+  modelUrl: String
+  videoUrl: String
+  videoS3Key: String
+  metadata: AWSJSON
+  errorMessage: String
+  variantUrls: [String]
+  variantMeta: AWSJSON
+  cognitoSub: String
+  createdAt: AWSDateTime
+  updatedAt: AWSDateTime
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  SELECTING
+  FINALIZING
+  COMPLETED
+  FAILED
+}
+
+input UpdateJobInput {
+  jobId: ID!
+  status: JobStatus!
+  imageUrl: String
+  modelUrl: String
+  videoUrl: String
+  videoS3Key: String
+  metadata: AWSJSON
+  errorMessage: String
+  variantUrls: [String]
+  variantMeta: AWSJSON
+  # Carried through so the onJobUpdate subscription filter
+  # (cognitoSub == $ctx.identity.sub) can match the published payload —
+  # AppSync evaluates the filter against the mutation selection set, not
+  # the DynamoDB item.
+  cognitoSub: String
+}
+
+type SketchAnalysis @aws_cognito_user_pools {
+    detectedType: String
+    confidence: Float!
+    description: String
+}
+
+type Query {
+  getJob(jobId: ID!): Job
+    @aws_iam
+    @aws_cognito_user_pools
+}
+
+type CaptureSession @aws_iam @aws_cognito_user_pools {
+  sessionId: ID!
+  status: String!
+  s3Key: String
+}
+
+type Mutation {
+  createJob(jobId: ID!, status: String): Job
+    @aws_iam
+    @aws_cognito_user_pools
+  updateJob(input: UpdateJobInput!): Job
+    @aws_iam
+    @aws_cognito_user_pools
+  captureCompleted(sessionId: ID!, s3Key: String!): CaptureSession
+    @aws_iam
+    @aws_cognito_user_pools
+  analyzeSketch(imageBase64: String!): SketchAnalysis
+    @aws_cognito_user_pools
+}
+
+type Subscription {
+  onJobUpdate(jobId: ID!): Job
+    @aws_subscribe(mutations: ["updateJob", "createJob"])
+    @aws_cognito_user_pools
+  onCaptureCompleted(sessionId: ID!): CaptureSession
+    @aws_subscribe(mutations: ["captureCompleted"])
+    @aws_iam
+    @aws_cognito_user_pools
+}
