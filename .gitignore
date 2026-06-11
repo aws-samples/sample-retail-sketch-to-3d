@@ -1,0 +1,50 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Environment files (contain secrets / account-specific values)
+.env
+.env.local
+.env.*.local
+config.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+ENV/
+
+# Testing
+.hypothesis/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+.cache/
+
+# CDK
+cdk.out/
+# cdk.context.json — committed for reproducible CI synth
+cdk-outputs.json
+*-outputs.json
+
+# Build / packaging
+build/
+*.zip
+*.tar.gz
+
+# Logs
+*.log
+*.tmp
