@@ -55,6 +55,8 @@ jobs:
         run: pip install pytest hypothesis Pillow numpy boto3 flask opencv-python-headless
       - name: pytest ${{ matrix.test-dir }}
         working-directory: ${{ matrix.test-dir }}
+        env:
+          AWS_DEFAULT_REGION: us-east-1
         run: python -m pytest test_handler.py -v
 
   # ───────────────────────────────────────────────────────────────────
@@ -73,7 +75,7 @@ jobs:
           python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install Python dependencies
         run: pip install -r backend/requirements.txt
       - name: Install AWS CDK
@@ -83,7 +85,59 @@ jobs:
         env:
           SKIP_CONFIG_VALIDATION: "1"
           AWS_ACCOUNT_ID: "000000000000"
+          COGNITO_USER_POOL_ID: "us-east-1_CiPlacehld"
         run: cdk synth --no-lookups --quiet
+      - name: Upload CloudFormation templates
+        uses: actions/upload-artifact@v4
+        with:
+          name: cfn-templates
+          path: backend/cdk.out/*.template.json
+
+  # ───────────────────────────────────────────────────────────────────
+  # cfn-lint: validate synthesized CloudFormation templates against the
+  # CloudFormation resource specification.
+  # ───────────────────────────────────────────────────────────────────
+  cfn-lint:
+    name: cfn-lint
+    needs: cdk-synth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download CloudFormation templates
+        uses: actions/download-artifact@v4
+        with:
+          name: cfn-templates
+          path: cdk.out
+      - name: Install cfn-lint
+        run: pip install cfn-lint
+      - name: Run cfn-lint
+        run: cfn-lint cdk.out/*.template.json
+
+  # ───────────────────────────────────────────────────────────────────
+  # cfn-nag: static security analysis for CloudFormation — checks for
+  # overly permissive IAM, missing encryption, open security groups, etc.
+  # ───────────────────────────────────────────────────────────────────
+  cfn-nag:
+    name: cfn-nag
+    needs: cdk-synth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download CloudFormation templates
+        uses: actions/download-artifact@v4
+        with:
+          name: cfn-templates
+          path: cdk.out
+      - name: Install cfn_nag
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ruby ruby-dev
+          sudo gem install cfn-nag --no-document
+      - name: Run cfn_nag
+        run: cfn_nag_scan --input-path cdk.out/
 
   # ───────────────────────────────────────────────────────────────────
   # Frontend: production build (React/Vite).
@@ -95,7 +149,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
